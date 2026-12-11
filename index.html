@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EBO WALLET // IPI KAT NODE 07</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050310; --gold:#f5c542; --pur:#8b5cf6; --pur2:#a78bfa;
+  --grn:#7ee6a0; --red:#ff5a5a; --txt:#cfc6f0; --dim:#6a5f8e; --glass:rgba(90,60,180,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:'JetBrains Mono',Consolas,'Courier New',monospace;
+  overflow:hidden; letter-spacing:.06em;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(90,40,200,.22), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(60,20,120,.15), transparent 60%);
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.5;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+}
+#bgnet{position:fixed; inset:0; z-index:1; pointer-events:none}
+h1,h2,h3{font-family:'Orbitron',monospace}
+
+/* ВХОД */
+#login{position:fixed; inset:0; z-index:50; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; background:var(--bg); transition:opacity .7s, transform .7s}
+#login.off{opacity:0; transform:scale(1.06); pointer-events:none}
+.lg-logo{font-family:'Orbitron'; font-weight:900; font-size:56px; letter-spacing:.35em;
+  color:var(--gold); text-shadow:0 0 24px rgba(245,197,66,.8),0 0 70px rgba(245,197,66,.35);
+  animation:lgp 2.4s ease-in-out infinite}
+@keyframes lgp{50%{text-shadow:0 0 12px rgba(245,197,66,.5),0 0 40px rgba(245,197,66,.2)}}
+.lg-sub{margin-top:10px; font-size:10px; color:var(--dim); letter-spacing:.4em}
+.lg-title{margin-top:44px; font-size:22px; color:var(--gold); letter-spacing:.3em}
+.lg-dia{margin:14px 0 6px; color:var(--pur2); font-size:13px; animation:spin 6s linear infinite; display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lg-sc{font-size:12px; color:var(--pur2); letter-spacing:.45em; margin-bottom:34px}
+.field{width:min(84vw,340px); margin-bottom:14px}
+.field label{display:block; font-size:9px; color:var(--dim); letter-spacing:.35em; margin-bottom:6px; text-align:center}
+.field input,.field textarea{width:100%; padding:13px 12px; text-align:center; background:rgba(20,12,50,.5);
+  border:1px solid rgba(139,92,246,.35); border-radius:10px; color:var(--txt);
+  font-family:inherit; font-size:15px; letter-spacing:.3em; outline:none; transition:.3s; resize:none}
+.field textarea{text-align:left; font-size:13px; letter-spacing:.05em; line-height:1.7}
+.field input:focus,.field textarea:focus{border-color:var(--gold); box-shadow:0 0 18px rgba(245,197,66,.25)}
+.field input::placeholder,.field textarea::placeholder{color:#4a4068; letter-spacing:.2em}
+.btn{display:inline-block; padding:13px 30px; text-align:center; background:rgba(245,197,66,.06);
+  border:1px solid rgba(245,197,66,.55); border-radius:10px; color:var(--gold);
+  font-family:'Orbitron'; font-size:13px; letter-spacing:.3em; cursor:pointer; transition:.25s;
+  box-shadow:inset 0 0 18px rgba(245,197,66,.08)}
+.btn:hover{box-shadow:0 0 26px rgba(245,197,66,.4), inset 0 0 24px rgba(245,197,66,.14); background:rgba(245,197,66,.12)}
+.btn:active{transform:scale(.97)}
+.btn.pur{border-color:rgba(139,92,246,.55); color:var(--pur2); background:rgba(139,92,246,.07)}
+.btn.pur:hover{box-shadow:0 0 22px rgba(139,92,246,.35)}
+.btn.wide{width:min(84vw,340px)}
+.btn.red{border-color:rgba(255,90,90,.55); color:var(--red); background:rgba(255,90,90,.06)}
+.btn.grn{border-color:rgba(126,230,160,.55); color:var(--grn); background:rgba(126,230,160,.06)}
+.btn.grn:hover{box-shadow:0 0 22px rgba(126,230,160,.35)}
+.lg-note{margin-top:26px; font-size:10px; color:var(--dim); text-align:center; line-height:2; max-width:340px}
+.lg-note b{color:var(--pur2)}
+#login.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+#lg-err{margin-top:12px; font-size:11px; color:var(--red); letter-spacing:.2em; min-height:16px; text-align:center}
+
+/* ШАПКА */
+#app{position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; opacity:0; transition:opacity .6s}
+#app.on{opacity:1}
+header{display:flex; align-items:center; gap:12px; padding:12px 16px; z-index:30; flex:none}
+.hd-logo{font-family:'Orbitron'; font-weight:900; font-size:18px; letter-spacing:.3em;
+  color:var(--gold); text-shadow:0 0 14px rgba(245,197,66,.6)}
+.hd-back{display:none; margin-left:2px; padding:7px 14px; font-size:11px; cursor:pointer;
+  border:1px solid rgba(139,92,246,.5); border-radius:8px; color:var(--pur2); background:rgba(139,92,246,.07);
+  transition:.25s; font-family:'Orbitron'; letter-spacing:.2em}
+.hd-back.vis{display:inline-block}
+.hd-back:hover{box-shadow:0 0 16px rgba(139,92,246,.4)}
+.hd-right{margin-left:auto; display:flex; align-items:center; gap:14px}
+.hd-node{font-size:9px; color:var(--dim); letter-spacing:.25em; text-align:right; line-height:1.7}
+.hd-node span{color:var(--pur2)}
+#bell{position:relative; width:40px; height:40px; border-radius:50%; border:1px solid rgba(245,197,66,.4);
+  background:rgba(245,197,66,.05); cursor:pointer; font-size:17px; display:flex; align-items:center; justify-content:center; transition:.3s}
+#bell:hover{box-shadow:0 0 18px rgba(245,197,66,.4)}
+#bellN{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px;
+  border-radius:9px; background:var(--gold); color:#1a1206; font-size:10px; font-weight:bold;
+  display:none; align-items:center; justify-content:center; font-family:'Orbitron'}
+#bellN.pop{display:flex; animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+#bellBox{position:absolute; top:52px; right:0; width:min(78vw,300px); max-height:46vh; overflow:auto;
+  background:rgba(12,8,30,.96); border:1px solid rgba(245,197,66,.4); border-radius:12px; padding:12px;
+  display:none; z-index:40; box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#bellBox.on{display:block; animation:pop .3s}
+.bell-title{font-size:9px; color:var(--gold); letter-spacing:.3em; margin-bottom:10px}
+.bell-item{font-size:10.5px; line-height:1.7; color:var(--txt); padding:7px 0; border-bottom:1px solid rgba(139,92,246,.15)}
+.bell-item:last-child{border:none}
+.bell-empty{font-size:10.5px; color:var(--dim)}
+.notif{position:absolute; top:52px; right:0; width:min(74vw,260px); padding:11px 14px;
+  background:rgba(12,8,30,.95); border:1px solid rgba(245,197,66,.55); border-radius:10px;
+  font-size:10.5px; color:var(--gold); line-height:1.6; z-index:45;
+  animation:nfly .45s cubic-bezier(.3,1.4,.5,1)}
+.notif.gone{animation:ngo .4s forwards}
+@keyframes nfly{from{transform:scale(.6) translateY(-14px); opacity:0}}
+@keyframes ngo{to{transform:scale(.4) translateY(30px); opacity:0}}
+
+/* СТРАНИЦЫ */
+main{flex:1; position:relative; overflow:hidden}
+.page{position:absolute; inset:0; overflow-y:auto; padding:6px 16px 40px; display:none; scrollbar-width:thin}
+.page.on{display:block; animation:pgin .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes pgin{from{opacity:0; transform:translateY(18px); filter:blur(6px)}}
+.pg-title{font-size:15px; color:var(--gold); letter-spacing:.25em; text-align:center; margin:10px 0 6px;
+  text-shadow:0 0 18px rgba(245,197,66,.4)}
+.pg-sub{font-size:10px; color:var(--dim); text-align:center; letter-spacing:.2em; margin-bottom:16px}
+
+/* ГЛАВНАЯ: КРУГ */
+.hero{display:flex; flex-direction:column; align-items:center; padding-top:2vh}
+.orb-wrap{position:relative; width:min(86vw,380px); height:min(86vw,380px); margin-top:1vh;
+  transition:transform .5s cubic-bezier(.3,1.3,.4,1)}
+.orb-wrap.mag{transform:scale(1.05)}
+.orb{position:absolute; inset:6%; border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle at 38% 30%, rgba(139,92,246,.55), rgba(50,20,110,.75) 55%, rgba(18,8,40,.9));
+  box-shadow:0 0 60px rgba(90,40,200,.35), inset 0 0 70px rgba(30,10,80,.6);
+  animation:orbbr 3.6s ease-in-out infinite}
+@keyframes orbbr{0%,100%{box-shadow:0 0 60px rgba(90,40,200,.35), inset 0 0 70px rgba(30,10,80,.6)}
+  50%{box-shadow:0 0 90px rgba(120,60,240,.5), inset 0 0 90px rgba(40,15,100,.7)}}
+.orb-scan{position:absolute; left:0; right:0; height:34%; z-index:2; pointer-events:none;
+  background:linear-gradient(180deg, transparent, rgba(180,150,255,.10) 50%, transparent);
+  animation:scan 4.2s linear infinite}
+@keyframes scan{from{top:-34%}to{top:100%}}
+#pcv{position:absolute; inset:0; z-index:3}
+.orb-inner{position:absolute; inset:0; z-index:4; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:8px; padding:12%; text-align:center; pointer-events:none}
+.orb-cap{font-size:clamp(9px,2.4vw,11px); color:rgba(220,200,255,.85); letter-spacing:.3em;
+  text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#bignum{font-family:'Orbitron'; font-weight:900;
+  font-size:clamp(26px,7.5vw,42px); letter-spacing:.05em; line-height:1.15;
+  background:linear-gradient(90deg,#f5c542 5%,#a78bfa 45%,#7ee6a0 85%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 10px rgba(167,139,250,.75)) drop-shadow(0 0 26px rgba(245,197,66,.35));
+  transition:color .4s}
+#bignum.debt{background:none; color:var(--red);
+  text-shadow:0 0 12px rgba(255,90,90,.9),0 0 40px rgba(255,90,90,.5); animation:dbt 1.2s ease-in-out infinite}
+@keyframes dbt{50%{filter:drop-shadow(0 0 22px rgba(255,90,90,.95)) drop-shadow(0 0 55px rgba(255,90,90,.6))}}
+.podium{width:58%; height:16px; position:relative; margin-top:2px}
+.podium::before{content:''; position:absolute; left:8%; right:8%; top:5px; height:8px; border-radius:50%;
+  border:1.5px solid rgba(245,197,66,.7); border-bottom-color:rgba(139,92,246,.5);
+  box-shadow:0 0 14px rgba(245,197,66,.5), inset 0 0 10px rgba(245,197,66,.25);
+  animation:podp 2.2s ease-in-out infinite}
+@keyframes podp{50%{box-shadow:0 0 26px rgba(245,197,66,.8), inset 0 0 16px rgba(245,197,66,.4)}}
+#kvline{margin-top:10px; font-family:'Orbitron'; font-size:clamp(11px,3vw,14px); letter-spacing:.5em; color:var(--gold);
+  text-shadow:0 0 14px rgba(245,197,66,.8); animation:kvfl 2s ease-in-out infinite}
+@keyframes kvfl{50%{opacity:.55}}
+#equiv{margin-top:8px; font-size:clamp(8px,2.2vw,10px); color:var(--dim); letter-spacing:.14em; line-height:1.8}
+#equiv b{color:var(--pur2)}
+.ring{position:absolute; inset:-3%; border-radius:50%; pointer-events:none}
+.ring svg{position:absolute; inset:0; width:100%; height:100%}
+.r1{animation:spin 14s linear infinite}
+.r2{animation:spin 22s linear infinite reverse}
+.r3{animation:spin 9s linear infinite}
+.wallet-line{margin-top:22px; font-size:11px; letter-spacing:.3em; color:var(--dim)}
+.wallet-line b{color:var(--pur2)}
+.curs{display:flex; gap:10px; justify-content:center; margin-top:16px; max-width:100%; overflow-x:auto; padding:6px 4px; scrollbar-width:none}
+.curs::-webkit-scrollbar{display:none}
+.cbx{flex:none; min-width:86px; padding:10px 14px; text-align:center; cursor:pointer;
+  border:1px solid rgba(139,92,246,.3); border-radius:12px; background:var(--glass); transition:.3s}
+.cbx .cc{font-family:'Orbitron'; font-size:11px; letter-spacing:.25em; color:var(--pur2)}
+.cbx .cv{margin-top:5px; font-size:13px; color:var(--gold); font-family:'Orbitron'}
+.cbx:hover{border-color:rgba(245,197,66,.5)}
+.cbx.sel{border-color:var(--gold); box-shadow:0 0 20px rgba(245,197,66,.3), inset 0 0 14px rgba(245,197,66,.08)}
+.cbx.sel .cc{color:var(--gold)}
+
+/* МЕНЮ СПИСКОМ */
+#dlist{max-width:420px; margin:26px auto 20px}
+#dlist .dli{display:flex; align-items:center; gap:14px; padding:13px 10px; cursor:pointer;
+  border-bottom:1px solid rgba(139,92,246,.15); transition:.25s; font-size:12px; letter-spacing:.2em}
+#dlist .dli .di{width:24px; text-align:center}
+#dlist .dli:hover{color:var(--gold); padding-left:16px; text-shadow:0 0 10px rgba(245,197,66,.6)}
+#dlist-title{text-align:center; font-size:10px; color:var(--dim); letter-spacing:.4em; margin-top:30px}
+/* ПЕРЕВОД + СЕТИ */
+.stepper{display:flex; justify-content:center; gap:10px; margin:16px auto 12px; font-size:10px; color:var(--dim); letter-spacing:.2em}
+.stepper .cur{color:var(--gold); font-weight:700}
+.stepper .done{color:var(--grn)}
+.stpage{display:none; padding:12px}
+.stpage.on{display:block}
+.stpage.out{display:block; opacity:0; transform:translateY(20px); pointer-events:none; animation:stout .4s}
+@keyframes stout{to{opacity:0; transform:translateY(20px)}}
+.ncards{display:flex; flex-direction:column; gap:10px; max-width:440px; margin:0 auto 16px}
+.ncard{position:relative; padding:16px 14px; border-radius:12px; background:var(--glass);
+  border:1px solid rgba(139,92,246,.25); color:var(--txt); font-size:11px; letter-spacing:.15em; cursor:pointer; transition:.3s;
+  animation:ncin .45s backwards}
+@keyframes ncin{from{opacity:0; transform:translateY(14px)}}
+.ncard:hover{border-color:var(--gold)}
+.ncard.sel{border-color:var(--gold); box-shadow:0 0 24px rgba(245,197,66,.35), inset 0 0 14px rgba(245,197,66,.08)}
+.ncard::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px; background:var(--lv,#f5c542)}
+.nc-top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px}
+.nc-name{font-family:'Orbitron'; font-weight:700; font-size:12px; color:var(--pur2)}
+.nc-lv{font-size:9.5px; color:var(--dim); text-align:right; flex:none}
+.nc-fee{font-size:11px; color:var(--gold); letter-spacing:.2em}
+.nc-ntr{margin-top:4px; font-size:9px; color:var(--dim); letter-spacing:.08em; line-height:1.6; padding-right:70px}
+.nc-exec{margin-top:3px; font-size:9px; color:var(--pur2)}
+.nc-btn{position:absolute; bottom:10px; right:10px; padding:6px 10px; font-size:9px;
+  border:1px solid rgba(139,92,246,.5); border-radius:8px; color:var(--pur2); background:rgba(139,92,246,.06);
+  cursor:pointer; transition:.25s; font-family:'Orbitron'; letter-spacing:.15em}
+.nc-btn:hover{box-shadow:0 0 16px rgba(139,92,246,.4)}
+.btnrow{display:flex; justify-content:center; gap:12px; margin-top:18px; flex-wrap:wrap}
+.totbox{margin-top:16px; padding:14px; border:1px solid rgba(139,92,246,.35); border-radius:12px;
+  background:var(--glass); max-width:440px; margin-left:auto; margin-right:auto}
+.tot-l{font-size:11px; color:var(--dim); letter-spacing:.25em; text-align:center; margin-bottom:6px}
+.totval{font-family:'Orbitron'; font-size:20px; color:var(--gold); letter-spacing:.2em; text-align:center;
+  text-shadow:0 0 14px rgba(245,197,66,.5); animation:bump .4s cubic-bezier(.3,1.6,.4,1) both}
+@keyframes bump{from{transform:translateY(10px); opacity:.6}}
+.trrow{display:flex; justify-content:space-between; align-items:center; font-size:10px; color:var(--dim);
+  letter-spacing:.15em; margin-bottom:6px; border-bottom:1px dashed rgba(139,92,246,.15); padding-bottom:4px}
+.trrow span:last-child{color:var(--txt); text-align:right}
+.ckgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; max-width:460px; margin:0 auto}
+.ck{padding:12px 10px; text-align:center; border:1px solid rgba(139,92,246,.3); border-radius:12px;
+  background:var(--glass); cursor:pointer; transition:.3s}
+.ck:hover{border-color:rgba(245,197,66,.6)}
+.ck.sel{border-color:var(--gold); box-shadow:0 0 20px rgba(245,197,66,.3)}
+.ck .cn{font-family:'Orbitron'; font-size:11px; color:var(--pur2); letter-spacing:.15em}
+.ck .cd{margin-top:5px; font-size:9px; color:var(--dim); line-height:1.6}
+.ck .cp{margin-top:6px; font-size:10px; color:var(--gold); font-family:'Orbitron'}
+
+/* DROP-CODE */
+#pg-drop .dg{display:none}
+#pg-drop .dg.on{display:block; animation:stin .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes stin{from{opacity:0; transform:translateY(16px)}}
+.dg-lab{font-size:10px; color:var(--dim); letter-spacing:.4em; margin-bottom:10px; text-align:center}
+.scanwrap{display:flex; flex-direction:column; align-items:center; padding:30px 0}
+.scanring{width:120px; height:120px; border-radius:50%; position:relative;
+  border:2px solid rgba(245,197,66,.35); animation:podp 1.6s ease-in-out infinite}
+.scanring::before,.scanring::after{content:''; position:absolute; inset:-2px; border-radius:50%;
+  border:2px solid transparent; border-top-color:var(--gold); animation:spin 1.2s linear infinite}
+.scanring::after{border-top-color:var(--pur2); animation-duration:1.9s; animation-direction:reverse}
+.scan-l{margin-top:22px; font-size:11px; letter-spacing:.3em; color:var(--gold); animation:kvfl 1.2s infinite}
+.foundbox{max-width:420px; margin:0 auto; padding:18px; border:1px solid rgba(126,230,160,.4);
+  border-radius:14px; background:rgba(126,230,160,.05); box-shadow:0 0 24px rgba(126,230,160,.12)}
+.found-ok{text-align:center; color:var(--grn); font-size:13px; letter-spacing:.3em; margin-bottom:14px;
+  text-shadow:0 0 12px rgba(126,230,160,.7)}
+.frow{display:flex; justify-content:space-between; gap:12px; font-size:10.5px; padding:5px 0;
+  border-bottom:1px dashed rgba(139,92,246,.15)}
+.frow span:last-child{color:var(--txt); text-align:right; word-break:break-all}
+.timerbox{margin-top:14px; padding:12px; text-align:center; border:1px solid rgba(255,90,90,.4);
+  border-radius:12px; background:rgba(255,90,90,.06)}
+.timer-l{font-size:9.5px; letter-spacing:.3em; color:var(--red)}
+.timer-c{display:flex; justify-content:center; gap:8px; margin-top:8px}
+.tcell{min-width:44px; padding:7px 4px; border:1px solid rgba(255,90,90,.35); border-radius:8px;
+  background:rgba(20,8,20,.5); font-family:'Orbitron'; font-size:16px; color:var(--red)}
+.tcell i{display:block; font-style:normal; font-size:7.5px; color:var(--dim); letter-spacing:.15em; margin-top:3px}
+.warnred{margin:16px auto; max-width:420px; padding:14px 16px; border:1px solid rgba(255,90,90,.6);
+  border-radius:12px; background:rgba(255,90,90,.07); font-size:11px; line-height:1.8; color:var(--txt);
+  animation:wrp 1.6s ease-in-out infinite}
+@keyframes wrp{50%{box-shadow:0 0 26px rgba(255,90,90,.45); border-color:rgba(255,90,90,.9)}}
+.warnred b{color:var(--red)}
+.goldnote{margin:14px auto; max-width:420px; padding:12px 16px; border:1px solid rgba(245,197,66,.5);
+  border-radius:12px; background:rgba(245,197,66,.06); font-size:11px; line-height:1.8; color:var(--gold);
+  text-shadow:0 0 8px rgba(245,197,66,.35)}
+
+/* KYRSION */
+.kbig{text-align:center; margin:18px 0}
+.kv1{font-family:'Orbitron'; font-weight:900; font-size:clamp(24px,6.5vw,34px);
+  background:linear-gradient(90deg,#f5c542,#a78bfa); -webkit-background-clip:text; background-clip:text;
+  color:transparent; filter:drop-shadow(0 0 14px rgba(245,197,66,.4)); transition:.4s}
+#kchart{display:block; margin:10px auto; max-width:440px; width:100%}
+.conv{max-width:420px; margin:20px auto 0}
+.conv .crow{display:flex; justify-content:space-between; font-size:12px; padding:9px 2px;
+  border-bottom:1px dashed rgba(139,92,246,.2)}
+.conv .crow span{color:var(--dim); letter-spacing:.2em}
+.conv .crow b{color:var(--gold); font-family:'Orbitron'}
+
+/* ИСТОРИЯ + ФИЛЬТРЫ */
+.fbar{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:14px}
+.fbtn{padding:6px 12px; font-size:9.5px; letter-spacing:.2em; font-family:'Orbitron'; cursor:pointer;
+  border:1px solid rgba(139,92,246,.35); border-radius:10px; color:var(--dim); background:transparent; transition:.25s}
+.fbtn.on{color:var(--gold); border-color:var(--gold); box-shadow:0 0 12px rgba(245,197,66,.3)}
+.hrow{max-width:460px; margin:0 auto 10px; border:1px solid rgba(139,92,246,.28);
+  border-radius:12px; background:var(--glass); overflow:hidden; animation:ncin .4s backwards}
+.h-line{display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer}
+.h-code{font-family:'Orbitron'; font-size:11px; letter-spacing:.15em}
+.h-code.in{color:var(--grn)} .h-code.out{color:var(--red)}
+.h-date-s{font-size:9px; color:var(--dim); flex:none}
+.h-amt-s{margin-left:auto; font-family:'Orbitron'; font-size:12px; color:var(--red)}
+.h-amt-s.in{color:var(--grn)}
+.h-chev{color:var(--dim); font-size:10px; transition:.3s}
+.hrow.open .h-chev{transform:rotate(180deg)}
+.h-det{display:none; padding:0 14px 14px; border-top:1px dashed rgba(139,92,246,.2)}
+.hrow.open .h-det{display:block; animation:pgin .3s}
+.h-det .frow{font-size:10px}
+.h-chip{margin-top:8px; display:inline-block; padding:5px 12px; font-size:9.5px; letter-spacing:.08em;
+  border:1px solid rgba(245,197,66,.55); border-radius:9px; color:var(--gold); cursor:pointer;
+  background:rgba(245,197,66,.07); font-family:'Orbitron'; max-width:100%; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap}
+.issbtn,.chgbtn{margin-top:8px; margin-right:8px; display:inline-block; padding:6px 12px; font-size:9px;
+  letter-spacing:.12em; border:1px solid rgba(126,230,160,.5); border-radius:9px; color:var(--grn);
+  cursor:pointer; background:rgba(126,230,160,.06); font-family:'Orbitron'; transition:.25s}
+.chgbtn{border-color:rgba(139,92,246,.5); color:var(--pur2); background:rgba(139,92,246,.06)}
+.issbtn:hover,.chgbtn:hover{box-shadow:0 0 16px rgba(126,230,160,.35)}
+
+/* ПОДДЕРЖКА */
+.sbox{max-width:420px; margin:0 auto; padding:18px; border:1px solid rgba(139,92,246,.4);
+  border-radius:14px; background:var(--glass)}
+#sup-list{max-width:420px; margin:20px auto 0}
+#sup-list .srow{padding:10px 12px; border:1px solid rgba(139,92,246,.25); border-radius:10px;
+  margin-bottom:8px; font-size:10.5px; line-height:1.7; animation:ncin .4s backwards}
+#sup-list .snum{font-family:'Orbitron'; color:var(--gold); font-size:10.5px}
+#sup-list .sdate{color:var(--dim); font-size:9px; margin-bottom:4px}
+
+/* ГАЛОЧКА ПОДДЕРЖКИ */
+#supok{position:fixed; inset:0; z-index:85; display:none; background:rgba(4,3,12,.94);
+  flex-direction:column; align-items:center; justify-content:center; text-align:center}
+#supok.on{display:flex; animation:pgin .4s}
+#supok svg,#checkwrap svg{width:110px; height:110px; filter:drop-shadow(0 0 18px rgba(126,230,160,.8))}
+#supok circle,#checkwrap circle{stroke:var(--grn); stroke-width:3; fill:none; stroke-dasharray:308; stroke-dashoffset:308; animation:dsh .7s forwards}
+#supok path,#checkwrap path{stroke:var(--grn); stroke-width:5; fill:none; stroke-linecap:round;
+  stroke-dasharray:60; stroke-dashoffset:60; animation:dsh .5s .55s forwards}
+@keyframes dsh{to{stroke-dashoffset:0}}
+#supok-code{margin-top:18px; font-family:'Orbitron'; font-size:14px; color:var(--gold);
+  letter-spacing:.2em; text-shadow:0 0 16px rgba(245,197,66,.7)}
+
+/* КОПИЛКА / ФОНДЫ */
+.pig{font-size:54px; text-align:center; margin:14px 0; filter:drop-shadow(0 0 16px rgba(245,197,66,.55));
+  animation:pigf 2.4s ease-in-out infinite}
+@keyframes pigf{50%{transform:translateY(-6px)}}
+.infobox{max-width:460px; margin:0 auto 18px; padding:16px; border:1px solid rgba(139,92,246,.4);
+  border-radius:14px; background:var(--glass); font-size:11px; line-height:2; color:var(--txt)}
+.infobox b{color:var(--gold)}
+.animbox{position:relative; max-width:460px; margin:0 auto 18px; padding:18px; text-align:center;
+  border:1px solid rgba(245,197,66,.45); border-radius:16px; overflow:hidden;
+  background:linear-gradient(160deg, rgba(90,60,180,.16), rgba(30,15,70,.3));
+  box-shadow:0 0 30px rgba(245,197,66,.12), inset 0 0 26px rgba(245,197,66,.06);
+  animation:podp 3s ease-in-out infinite}
+.animbox::after{content:''; position:absolute; top:0; bottom:0; width:70px; left:-90px;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.09), transparent);
+  animation:shn 4s linear infinite}
+@keyframes shn{to{left:110%}}
+.trackbox{max-width:460px; margin:22px auto 0; padding:16px; border:1px solid rgba(126,230,160,.4);
+  border-radius:14px; background:rgba(126,230,160,.04); box-shadow:0 0 22px rgba(126,230,160,.1)}
+.trackbox h4{font-size:11px; letter-spacing:.3em; color:var(--grn); text-align:center; margin-bottom:12px}
+.kcard{padding:12px; border:1px dashed rgba(126,230,160,.35); border-radius:12px; margin-bottom:10px;
+  font-size:10.5px; line-height:2; animation:pgin .5s}
+.kcard .kcur{font-family:'Orbitron'; font-size:17px; color:var(--gold); text-shadow:0 0 12px rgba(245,197,66,.6)}
+.kbar{height:5px; border-radius:3px; background:rgba(139,92,246,.2); margin:8px 0; overflow:hidden}
+.kbar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#f5c542,#7ee6a0);
+  box-shadow:0 0 10px rgba(126,230,160,.7); transition:width 1s}
+.offbox{padding:16px; border:1px solid rgba(245,197,66,.5); border-radius:14px;
+  background:rgba(245,197,66,.05); box-shadow:0 0 26px rgba(245,197,66,.15); animation:pgin .5s}
+.offbox .ofn{font-family:'Orbitron'; font-size:14px; color:var(--gold); letter-spacing:.2em}
+.offbox .ofnum{font-size:10.5px; color:var(--pur2); margin-top:4px}
+.off-timer{margin-top:10px; font-size:10px; color:var(--red); letter-spacing:.2em}
+
+/* СЦЕНА ОПЛАТЫ */
+#payscene{position:fixed; inset:0; z-index:70; display:none; background:var(--bg);
+  align-items:center; justify-content:center; flex-direction:column; overflow:hidden}
+#payscene.on{display:flex; animation:pgin .4s}
+#paycv{position:absolute; inset:0}
+.sphere{position:relative; width:min(40vw,170px); height:min(40vw,170px); z-index:2; flex:none}
+.sphere .sr{position:absolute; inset:0; border-radius:50%; border:2px solid transparent}
+.sphere .sr1{border-top-color:var(--gold); animation:spin 1.6s linear infinite}
+.sphere .sr2{inset:10px; border-top-color:var(--pur2); animation:spin 2.3s linear infinite reverse}
+.sphere .sr3{inset:20px; border-top-color:var(--grn); animation:spin 3s linear infinite}
+.sphere .core{position:absolute; inset:28px; border-radius:50%;
+  background:radial-gradient(circle, rgba(245,197,66,.85), rgba(139,92,246,.5) 60%, transparent 75%);
+  filter:blur(2px)}
+#paypct{margin-top:22px; font-family:'Orbitron'; font-weight:900; font-size:34px; color:var(--gold);
+  text-shadow:0 0 20px rgba(245,197,66,.7); z-index:2}
+#paypct.gone{display:none}
+#checkwrap{position:relative; z-index:2; display:none; margin-top:6px}
+#checkwrap.on{display:block}
+.payl{margin-top:12px; font-size:10px; color:var(--dim); letter-spacing:.25em; z-index:2; text-align:center; padding:0 20px}
+.succword{margin-top:14px; font-family:'Orbitron'; font-size:19px; letter-spacing:.4em; color:var(--grn);
+  text-shadow:0 0 18px rgba(126,230,160,.8); z-index:2; min-height:26px}
+.succword span{display:inline-block; animation:chpop .45s cubic-bezier(.3,1.7,.4,1) both}
+@keyframes chpop{from{transform:translateY(10px) scale(.4); opacity:0; filter:blur(4px)}}
+#flash{position:absolute; inset:0; background:radial-gradient(circle, rgba(245,197,66,.9), transparent 60%);
+  opacity:0; pointer-events:none; z-index:4}
+#flash.go{animation:flsh .7s forwards}
+@keyframes flsh{15%{opacity:1}100%{opacity:0}}
+
+/* МОДАЛКИ */
+.mback{position:fixed; inset:0; z-index:80; background:rgba(4,3,12,.8); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center; padding:20px}
+.mback.on{display:flex; animation:pgin .3s}
+.mwin{width:min(92vw,420px); max-height:80vh; overflow-y:auto; padding:22px;
+  border:1px solid rgba(245,197,66,.5); border-radius:16px; background:rgba(14,9,34,.97);
+  box-shadow:0 0 50px rgba(245,197,66,.2); position:relative}
+.mwin h3{font-size:12.5px; letter-spacing:.22em; color:var(--gold); text-align:center; margin-bottom:14px}
+.mwin .mx{position:absolute; top:10px; right:12px; cursor:pointer; color:var(--dim); font-size:16px}
+.rcode{margin:12px auto; font-family:'Orbitron'; font-weight:700; font-size:clamp(9px,2.4vw,12px);
+  letter-spacing:.08em; color:var(--gold); text-shadow:0 0 14px rgba(245,197,66,.7); text-align:center;
+  word-break:break-all; line-height:1.9}
+.mstat{margin-top:14px; text-align:center; font-size:10px; color:var(--grn); letter-spacing:.18em}
+.mfoot{margin-top:18px; text-align:center}
+.mnote{margin:12px 0; padding:12px; border:1px solid rgba(245,197,66,.5); border-radius:12px;
+  background:rgba(245,197,66,.06); font-size:10.5px; line-height:1.9; color:var(--gold)}
+
+@media (max-width:600px){
+  .hd-node{display:none}
+  .tcell{min-width:38px}
+}
+@media (max-width:380px){ .ckgrid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<canvas id="bgnet"></canvas>
+
+<div id="login">
+  <div class="lg-logo">EBO</div>
+  <div class="lg-sub">SECURE CHANNEL // IPI KAT NODE 07</div>
+  <div class="lg-title">#КАТ БРЕЛИС</div>
+  <div class="lg-dia">◆</div>
+  <div class="lg-sc">◆SEKKRET CODE</div>
+  <div class="field"><label>НОМЕР КОШЕЛЬКА</label><input id="in-num" maxlength="8" placeholder="00000001"></div>
+  <div class="field"><label>СЕКРЕТНЫЙ КОД</label><input id="in-code" type="password" maxlength="4" placeholder="••••"></div>
+  <button class="btn wide" id="btn-login">ВХОД В СИСТЕМУ</button>
+  <div id="lg-err"></div>
+  <div class="lg-note">секретный код обновляется каждые 7 дней.<br>после ротации вход выполняется по новому коду.<br>доступ защищён <b>ТОТАЛЬНОЙ ГЛОБАЛЬНОЙ СИСТЕМОЙ ШИФРОВАНИЯ EBO POTECH</b></div>
+</div>
+
+<div id="app">
+<header>
+  <div class="hd-logo">EBO</div>
+  <button class="hd-back" id="hback">← НАЗАД</button>
+  <div class="hd-right">
+    <div class="hd-node">WALLET NODE<br><span id="clock">--:--</span></div>
+    <div style="position:relative">
+      <button id="bell">🔔<span id="bellN">0</span></button>
+      <div id="bellBox"><div class="bell-title">УВЕДОМЛЕНИЯ // EBO</div><div id="bellList" class="bell-empty">новых уведомлений нет</div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <!-- ГЛАВНАЯ -->
+  <div class="page on" id="pg-home">
+    <div class="hero">
+      <div class="orb-wrap" id="orbwrap">
+        <div class="ring r1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(245,197,66,.65)" stroke-width=".7" stroke-dasharray="150 158"/></svg></div>
+        <div class="ring r2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46.5" fill="none" stroke="rgba(139,92,246,.5)" stroke-width=".8" stroke-dasharray="6 9"/></svg></div>
+        <div class="ring r3"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="none" stroke="rgba(126,230,160,.8)" stroke-width="1" stroke-dasharray="30 284" stroke-linecap="round"/></svg></div>
+        <div class="orb">
+          <div class="orb-scan"></div>
+          <canvas id="pcv"></canvas>
+          <div class="orb-inner">
+            <div class="orb-cap" id="orbcap">ТЕКУЩИЙ БАЛАНС · K-V</div>
+            <div id="bignum">0.00</div>
+            <div class="podium"></div>
+            <div id="kvline">K-VALVI</div>
+            <div id="equiv"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wallet-line">WALLET <b id="w-id">#00000000</b> · <span id="w-name">—</span></div>
+      <div class="curs" id="curs"></div>
+      <div class="pg-sub" style="margin-top:14px">EBO POTECH · NODE 07 · KYRSION LIVE</div>
+      <div id="dlist-title">— НАВИГАЦИЯ СИСТЕМЫ —</div>
+      <div id="dlist"></div>
+    </div>
+  </div>
+  <!-- ПЕРЕВОД -->
+  <div class="page" id="pg-tr">
+    <h2 class="pg-title">ПЕРЕВОД // ПО АДРЕСУ</h2>
+    <div class="stepper"><span id="st0" class="cur">01 · СЕТЬ</span><span id="st1">02 · АДРЕС</span><span id="st2">03 · СУММА</span></div>
+    <div class="stpage on" id="tr-s1">
+      <div class="pg-sub">шаг первый — выбери сеть: она определяет оплату за пользование и скорость обращения</div>
+      <div class="ncards" id="tr-nets"></div>
+      <div class="btnrow"><button class="btn" id="tr-n1">ДАЛЕЕ →</button></div>
+    </div>
+    <div class="stpage" id="tr-s2">
+      <div class="field" style="margin:26px auto"><label>АДРЕС ПОЛУЧАТЕЛЯ</label><input id="tr-addr" placeholder="EBO · XXXX · XXXX"></div>
+      <div class="btnrow"><button class="btn pur" id="tr-b2">← НАЗАД</button><button class="btn" id="tr-n2">ДАЛЕЕ →</button></div>
+    </div>
+    <div class="stpage" id="tr-s3">
+      <div class="field" style="margin:20px auto"><label>СУММА K-V</label><input id="tr-amt" inputmode="decimal" placeholder="0.00"></div>
+      <div class="pg-sub">// ЧЕК IPI KAT</div>
+      <div class="ckgrid" id="ckgrid"></div>
+      <div class="totbox">
+        <div class="tot-l">ИТОГ К СПИСАНИЮ</div>
+        <div class="totval" id="totVal">0.00</div>
+        <div class="trrow"><span>СЕТЬ</span><span id="tr-net-n">—</span></div>
+        <div class="trrow"><span>ОПЛАТА ЗА ПОЛЬЗОВАНИЕ</span><span id="tr-fee">—</span></div>
+        <div class="trrow"><span>ЧЕК IPI KAT</span><span id="tr-ck">без чека</span></div>
+      </div>
+      <div class="btnrow"><button class="btn pur" id="tr-b3">← НАЗАД</button><button class="btn" id="tr-go">ОТПРАВИТЬ</button></div>
+      <div class="pg-sub" style="margin-top:12px">оплата окончательна и не подлежит отзыву</div>
+    </div>
+  </div>
+  <!-- DROP-CODE -->
+  <div class="page" id="pg-drop">
+    <h2 class="pg-title">DROP-CODE</h2>
+    <div class="dg on" id="dg-1">
+      <div class="dg-lab">ВВЕДИТЕ DROPS CODE</div>
+      <div class="field" style="margin:0 auto"><input id="dg-code" placeholder="XXXX-XXXX-XXX"></div>
+      <div class="btnrow"><button class="btn" id="dg-find" style="margin-top:16px">НАЙТИ КОД</button></div>
+    </div>
+    <div class="dg" id="dg-2"><div class="scanwrap"><div class="scanring"></div><div class="scan-l">СКАНИРУЮ РЕЕСТР IPI KAT...</div></div></div>
+    <div class="dg" id="dg-3">
+      <div class="foundbox">
+        <div class="found-ok">◈ КОД НАЙДЕН В РЕЕСТРЕ</div>
+        <div class="frow"><span>КОД</span><span id="fd-code">—</span></div>
+        <div class="frow"><span>ДОГОВОР</span><span id="fd-dr">—</span></div>
+        <div class="frow"><span>СУММА</span><span id="fd-amt">—</span></div>
+        <div class="frow"><span>СТАТУС</span><span style="color:var(--grn)">ожидает исполнения</span></div>
+        <div class="timerbox"><div class="timer-l">СРОК ОПЛАТЫ · ОСТАЛОСЬ</div>
+          <div class="timer-c">
+            <div class="tcell"><span id="t-d">25</span><i>ДНЕЙ</i></div>
+            <div class="tcell"><span id="t-h">00</span><i>ЧАСОВ</i></div>
+            <div class="tcell"><span id="t-m">00</span><i>МИНУТ</i></div>
+            <div class="tcell"><span id="t-s">00</span><i>СЕКУНД</i></div>
+          </div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn pur" id="dg-b3">← НАЗАД</button><button class="btn" id="dg-n3">ПРОДОЛЖИТЬ</button></div>
+    </div>
+    <div class="dg" id="dg-4">
+      <h2 class="pg-title" style="font-size:14px">ВЫ ТОЧНО ОЗНАКОМИЛИСЬ С УСЛОВИЯМИ?</h2>
+      <div class="warnred">у DROPS CODE могут быть <b>разные условия</b>. при оплате вы полностью соглашаетесь с ними и <b>вступаете в договор, созданный автором кода</b>. действие <b>необратимо</b>. лучше изучить условия на глобальных массовых источниках и потом оплачивать.</div>
+      <div class="goldnote">Рекомендуем на глобальном массовом источнике информации <b>IPI KAT</b> по номеру DROPS CODE изучить подробности договора до оплаты.</div>
+      <div class="btnrow"><button class="btn pur" id="dg-b4">← НАЗАД</button><button class="btn red" id="dg-decl">ОТКАЗАТЬСЯ</button><button class="btn" id="dg-agree">СОГЛАСЕН</button></div>
+    </div>
+    <div class="dg" id="dg-5">
+      <div class="pg-sub">сеть определяет оплату за пользование и скорость исполнения</div>
+      <div class="ncards" id="dg-nets"></div>
+      <div class="totbox">
+        <div class="tot-l">ИТОГ К СПИСАНИЮ</div>
+        <div class="totval" id="dg-tot">0.00</div>
+        <div class="trrow"><span>СУММА DROPS</span><span>10 K-V</span></div>
+        <div class="trrow"><span>ОПЛАТА ЗА ПОЛЬЗОВАНИЕ</span><span id="dg-fee">—</span></div>
+      </div>
+      <div class="btnrow"><button class="btn pur" id="dg-b5">← НАЗАД</button><button class="btn" id="dg-pay">ИСПОЛНИТЬ ОПЛАТУ</button></div>
+      <div class="pg-sub" style="margin-top:12px">оплата окончательна и не подлежит отзыву</div>
+    </div>
+  </div>
+  <!-- KYRSION -->
+  <div class="page" id="pg-ky">
+    <h2 class="pg-title">KYRSION // КУРС ВАЛЮТЫ</h2>
+    <div class="kbig"><div class="kv1" id="ky-rate">1 K-V = 1.24 USD</div></div>
+    <canvas id="kchart" width="440" height="170"></canvas>
+    <div class="conv">
+      <div class="field"><label>СКОЛЬКО K-V</label><input id="cv-in" inputmode="decimal" placeholder="0.00"></div>
+      <div class="crow"><span>USD</span><b id="cv-usd">—</b></div>
+      <div class="crow"><span>BYN</span><b id="cv-byn">—</b></div>
+      <div class="crow"><span>RUB</span><b id="cv-rub">—</b></div>
+      <div class="crow"><span>EUR</span><b id="cv-eur">—</b></div>
+    </div>
+  </div>
+  <!-- КОПИЛКА -->
+  <div class="page" id="pg-kop">
+    <h2 class="pg-title">KOPILKA // КОПИЛКА</h2>
+    <div class="pig">🐷</div>
+    <div class="infobox"><b>KOPILKA</b> — фондовый глобальный сервис сбора вложений добровольного формата в обращение корпорации <b>EBO</b> в её глобальном масштабе.<br><br>Ответственность за вложения <b>EBO не несёт</b>. Вы можете как заработать, так и потерять вложение — это ваше личное желание, ответственности никто не несёт.<br><br>Начисления зависят от разных факторов и сотрудничеств, которые выберут направляющие специалисты именно на ваше сложение. Поэтому нет никаких расчётов — это просто ваше личное дело.<br><br>Можем лишь предположить, что в среднем получается <b>10–20% нароста</b> от суммы. Чем больше срок сложения — тем больше шансы и сумма тоже.</div>
+    <div class="sbox">
+      <div class="field"><label>СУММА ВЛОЖЕНИЯ · K-V</label><input id="kop-amt" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label>СРОК · ДНЕЙ</label><input id="kop-term" inputmode="numeric" placeholder="30"></div>
+      <div class="btnrow"><button class="btn grn" id="kop-go">ВЛОЖИТЬ · СОГЛАСЕН НА ВСЮ ОТВЕТСТВЕННОСТЬ</button></div>
+      <div class="pg-sub" style="margin-top:10px">оплата окончательна и не подлежит отзыву</div>
+    </div>
+    <div class="trackbox" id="kop-track" style="display:none"><h4>ОТСЛЕЖИВАНИЕ // KOPILKA</h4><div id="kop-list"></div></div>
+  </div>
+  <!-- ФОНДЫ -->
+  <div class="page" id="pg-fond">
+    <h2 class="pg-title">FONDE // ФОНДЫ</h2>
+    <div class="animbox">
+      <div style="font-size:11px; line-height:2; color:var(--txt)">Предложения фондового вложения размещаются на внешних ресурсах.<br><br>Создайте предложение на ресурсах <b style="color:var(--gold)">EBO FOND</b> или иных ресурсах, имеющих лицензию <b style="color:var(--gold)">EBO</b> — здесь вы найдёте его и оформите вложение.</div>
+      <div class="btnrow"><button class="btn" id="fond-find">ИСКАТЬ ПРЕДЛОЖЕНИЕ</button></div>
+      <div id="fond-res" style="margin-top:14px"></div>
+      <div id="fond-offer" style="margin-top:14px; display:none"></div>
+    </div>
+    <div class="trackbox" id="fond-track" style="display:none"><h4>ОТСЛЕЖИВАНИЕ // FONDE</h4><div id="fond-list"><div class="pg-sub" style="margin:6px 0">пусто · пока тут ничего нет</div></div></div>
+  </div>
+  <!-- ИСТОРИЯ -->
+  <div class="page" id="pg-hist">
+    <h2 class="pg-title">ИСТОРИЯ // ОПЕРАЦИИ</h2>
+    <div class="fbar" id="fbar"></div>
+    <div id="hist-list"></div>
+    <div class="pg-sub" style="margin-top:18px">чек поднимается по коду в реестре IPI KAT · операции хранятся бессрочно</div>
+  </div>
+  <!-- ПОДДЕРЖКА -->
+  <div class="page" id="pg-sup">
+    <h2 class="pg-title">ПОДДЕРЖКА // EBO</h2>
+    <div class="pg-sub">КАНАЛ ОБРАЩЕНИЙ // EBO</div>
+    <div class="sbox">
+      <div class="field"><label>ТЕКСТ ОБРАЩЕНИЯ</label><textarea id="sup-text" rows="4" placeholder="опишите вопрос..."></textarea></div>
+      <div class="field"><label>NOMERS · НОМЕР КОШЕЛЬКА</label><input id="sup-num" maxlength="8" placeholder="00000001"></div>
+      <div class="field"><label>OPERATORS · КОД</label><input id="sup-op" maxlength="4" type="password" placeholder="••••"></div>
+      <div class="btnrow"><button class="btn" id="sup-send">ОТПРАВИТЬ ОБРАЩЕНИЕ</button></div>
+    </div>
+    <div id="sup-list"></div>
+  </div>
+</main>
+</div>
+
+<!-- СЦЕНА ОПЛАТЫ -->
+<div id="payscene">
+  <canvas id="paycv"></canvas>
+  <div class="sphere" id="sphere">
+    <div class="sr sr1"></div><div class="sr sr2"></div><div class="sr sr3"></div><div class="core"></div>
+  </div>
+  <div id="checkwrap"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="49"/><path d="M33 57 L49 73 L78 41"/></svg></div>
+  <div id="paypct">0%</div>
+  <div class="payl" id="payl">EBO PAY // ИСПОЛНЕНИЕ ОБРАЩЕНИЯ</div>
+  <div class="succword" id="succw"></div>
+  <button class="btn" id="pay-ok" style="display:none; margin-top:22px; z-index:5">ОК</button>
+  <div id="flash"></div>
+</div>
+
+<!-- ГАЛОЧКА ПОДДЕРЖКИ -->
+<div id="supok">
+  <svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="49"/><path d="M33 57 L49 73 L78 41"/></svg>
+  <div class="succword" id="supok-w" style="margin-top:16px"></div>
+  <div id="supok-code"></div>
+  <button class="btn" id="supok-btn" style="margin-top:20px">ОК</button>
+</div>
+
+<!-- МОДАЛКА: ЧЕК IPI KAT -->
+<div class="mback" id="m-ck"><div class="mwin">
+  <span class="mx" data-x="m-ck">✕</span>
+  <h3>EBO POTECH // РЕЕСТР IPI KAT</h3>
+  <div class="rcode" id="ck-code">—</div>
+  <div class="frow"><span>ОПЕРАЦИЯ</span><span id="ck-op">—</span></div>
+  <div class="frow"><span>СУММА</span><span id="ck-amt">—</span></div>
+  <div class="frow"><span>ОПЛАТА ЗА ПОЛЬЗОВАНИЕ</span><span id="ck-fee">—</span></div>
+  <div class="frow"><span>ДАТА РЕЕСТРА</span><span id="ck-date">—</span></div>
+  <div class="mstat" id="ck-stat">ЗАРЕГИСТРИРОВАН В РЕЕСТРЕ IPI KAT</div>
+  <div class="mfoot"><button class="btn" data-x="m-ck">ЗАКРЫТЬ</button></div>
+</div></div>
+
+<!-- МОДАЛКА: СЕТЬ ПОДРОБНЕЕ -->
+<div class="mback" id="m-net"><div class="mwin">
+  <span class="mx" data-x="m-net">✕</span>
+  <h3 id="mn-name">—</h3>
+  <div class="frow"><span>УРОВЕНЬ</span><span id="mn-lv">—</span></div>
+  <div class="frow"><span>ОПЛАТА ЗА ПОЛЬЗОВАНИЕ</span><span id="mn-fee">—</span></div>
+  <div class="frow"><span>NTR</span><span id="mn-ntr">—</span></div>
+  <div class="frow"><span>СИСТЕМНЫЙ ИСПОЛНИТЕЛЬ</span><span id="mn-exec">—</span></div>
+  <div class="frow"><span>СКОРОСТЬ ОБРАЩЕНИЯ</span><span id="mn-sp">—</span></div>
+  <div class="frow"><span>ПРИОРИТЕТ</span><span id="mn-pr">—</span></div>
+  <div class="frow"><span>СТАТУС</span><span style="color:var(--grn)">АКТИВНА</span></div>
+  <div style="margin-top:14px; font-size:11px; line-height:1.9; color:var(--txt)" id="mn-desc"></div>
+  <div class="mfoot"><button class="btn" data-x="m-net">ЗАКРЫТЬ</button></div>
+</div></div>
+
+<!-- МОДАЛКА: ОПЛАТА ПРОШЛА -->
+<div class="mback" id="m-done"><div class="mwin">
+  <span class="mx" data-x="m-done">✕</span>
+  <h3>EBO PAY // ОТПРАВЛЕНО</h3>
+  <div style="text-align:center; font-size:12px; line-height:2.2">Финансовое обращение отправлено.<br>С нашей стороны всё выполнено в полной мере.<br><br>Дальше всё зависит от принимающей стороны.<br><b style="color:var(--gold)">EBO WALLET</b> снимает дальнейшую ответственность с перевода.</div>
+  <div class="mfoot"><button class="btn" id="done-ok">ОК</button></div>
+</div></div>
+
+<!-- МОДАЛКА: ЗАПРОС/СМЕНА ЧЕКА -->
+<div class="mback" id="m-req"><div class="mwin">
+  <span class="mx" data-x="m-req">✕</span>
+  <h3 id="req-title">—</h3>
+  <div class="mnote" id="req-note"></div>
+  <div class="mfoot"><button class="btn" id="req-go">ОПЛАТИТЬ</button></div>
+</div></div>
+
+<!-- МОДАЛКА: ВЫБОР ФОРМАТА ЧЕКА -->
+<div class="mback" id="m-iss"><div class="mwin">
+  <span class="mx" data-x="m-iss">✕</span>
+  <h3>ЧЕК IPI KAT · ФОРМАТ</h3>
+  <div class="pg-sub">формат реестровой записи</div>
+  <div class="ckgrid" id="iss-grid"></div>
+  <div class="mfoot"><button class="btn" id="iss-go">ВЫПУСТИТЬ ЧЕК</button></div>
+</div></div>
+<script>
+/* ============ ДАННЫЕ ============ */
+const CROSS={BYN:3.2785,RUB:91.98,EUR:0.9197};
+let liveUSD=1.24591;
+const RATES=()=>({USD:liveUSD,BYN:liveUSD*CROSS.BYN,RUB:liveUSD*CROSS.RUB,EUR:liveUSD*CROSS.EUR});
+const WALLETS=[
+ {id:'00000001',name:'ОБРАЗЕЦ',code:'1',bal:1000},
+ {id:'00000002',name:'АНРЕАЛЬ',code:'2',bal:1200},
+ {id:'00000003',name:'НЕОКС',code:'3',bal:340},
+ {id:'00000004',name:'ФАНТОМ',code:'4',bal:8750}];
+const NETS=[
+ {n:'SPASI SETION EBO NATRCIST',short:'NATRCIST',fee:3,lv:'БАЗОВАЯ',c:'#7ee6a0',
+  ntr:'NTR 10 000 setifikation ads m. k.',exec:'NEKST TOR',
+  sp:'12–20 сек',pr:'стандартный',
+  d:'базовая сеть. оплата за пользование минимальная. сеть работает на базе системного исполнителя NEKST TOR — оптимум для повседневных обращений.'},
+ {n:'SPASI SETION EBO MIKDEK',short:'MIKDEK',fee:16,lv:'СТАНДАРТНАЯ',c:'#f5c542',
+  ntr:'NTR 67 000 setifikation ads m. k.',exec:'KASTO DEODEM',
+  sp:'5–8 сек',pr:'повышенный · +30%',
+  d:'приоритетность сети намного выше — для получателей исполнение требуется быстрее: сеть делит нагрузку их обраток на себя на 30% эффективнее при желании быстрых случаях перевода. работает на базе системного исполнителя KASTO DEODEM.'},
+ {n:'SPASI SETION EBO ONGE',short:'ONGE',fee:39,lv:'ПРОФИ',c:'#a78bfa',
+  ntr:'NTR 890 000 setifikation ads m. k. — рекордный NTR оборотности мощности общего потока среди других возможных проф-сетей WALLET на территории всего кольца INGRET',exec:'EBO DEFLERT',
+  sp:'1–2 сек',pr:'высокий · +60%',
+  d:'приоритетность сети намного выше — для получателей исполнение быстрее: сеть делит нагрузку их обраток на себя на 60% эффективнее при желании быстрых случаях перевода. работает на базе системного исполнителя EBO DEFLERT.'},
+ {n:'SPASI SETION EBO TONGEATO',short:'TONGEATO',fee:67,lv:'ЭЛИТ',c:'#ff5a5a',
+  ntr:'NTR 9 000 000 setifikation ads m. k. — рекордный NTR оборотности мощности общего потока среди других возможных элит-сетей WALLET на территории всего кольца INGRET, включая все государства его состава',exec:'EBO TONGEATO',
+  sp:'мгновенно',pr:'первоочередной · +70%',
+  d:'сеть рекордной мощности за свою цену. приоритетность намного выше — для получателей исполнение быстрее: сеть делит нагрузку их обраток на себя на 70% эффективнее при желании быстрых случаях перевода. сеть использует зашифрованный канал перевода и имеет возможность переводов за пределы ads m. k. за счёт мощности и расширенности способностей исполнения. шифрует карднатора и является одной из рекордных по мощности. работает на базе системного исполнителя в едином обращении для единой сети — уникального кода исполнительного процессора сервиса на базе EBO TONGEATO.'}];
+const CKS=[
+ {k:'M',n:'ЧЕК · М',d:'мини-чек · 16 символов',p:5,len:16},
+ {k:'C',n:'ЧЕК · С',d:'стандартный чек · 34 символа',p:10,len:34},
+ {k:'P',n:'ЧЕК · П',d:'юр. чек · юридическая сила',p:15,len:15}];
+const PREFIX={M:'EBOMINICHEK#',C:'CHEAKGLIPI#',P:'DOKSPEREVODETOTALCHEAK#ebowl'};
+const MENU=[['ГЛАВНАЯ','◆','pg-home'],['ПЕРЕВОД','➤','pg-tr'],['DROP-CODE','⌘','pg-drop'],['KYRSION','≈','pg-ky'],['KOPILKA','🐷','pg-kop'],['FONDE','◈','pg-fond'],['ИСТОРИЯ','⏱','pg-hist'],['ПОДДЕРЖКА','✉','pg-sup']];
+let me=null,bal=0,cur='K-V',hist=[],supps=[],kops=[],fonds=[],backStack=[];
+let tr={net:null,check:'N'}, dg={code:null,net:null,fee:0,timer:null};
+let pending=null, pendReq=null, fondOffer=null, issSel=null;
+let curFilter='ALL';
+
+/* ============ УТИЛИТЫ ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const now=()=>new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const opId=()=>'OP-'+Math.floor(100000+Math.random()*900000);
+function ckCode(f){let s='';for(let i=0;i<f.len;i++)s+=Math.floor(Math.random()*10);return PREFIX[f.k]+s}
+function supId(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';let s='';for(let i=0;i<16;i++)s+=A[Math.floor(Math.random()*A.length)];return 'SUP-'+s}
+function kvStr(v){return (v>=1?Math.round(v):v.toFixed(2))+'k'}
+
+/* ============ ФОН: НЕЙРОСЕТЬ ============ */
+const bgc=$('#bgnet'),bgx=bgc.getContext('2d');let bgnodes=[];
+function bgInit(){bgc.width=innerWidth;bgc.height=innerHeight;bgnodes=[];
+ const n=Math.min(46,Math.floor(innerWidth/30));
+ for(let i=0;i<n;i++)bgnodes.push({x:rnd(0,bgc.width),y:rnd(0,bgc.height),vx:rnd(-.18,.18),vy:rnd(-.18,.18),g:Math.random()<.4,r:rnd(.8,1.9)})}
+function bgDraw(){bgx.clearRect(0,0,bgc.width,bgc.height);
+ bgnodes.forEach(p=>{p.x+=p.vx;p.y+=p.vy;
+  if(p.x<0||p.x>bgc.width)p.vx*=-1;if(p.y<0||p.y>bgc.height)p.vy*=-1;
+  bgx.beginPath();bgx.arc(p.x,p.y,p.r,0,7);bgx.fillStyle=p.g?'rgba(245,197,66,.5)':'rgba(167,139,250,.5)';bgx.fill()});
+ for(let i=0;i<bgnodes.length;i++)for(let j=i+1;j<bgnodes.length;j++){const a=bgnodes[i],b=bgnodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(d<130){bgx.beginPath();bgx.moveTo(a.x,a.y);bgx.lineTo(b.x,b.y);
+   bgx.strokeStyle='rgba(139,92,246,'+(.12*(1-d/130)).toFixed(3)+')';bgx.stroke()}}}
+bgInit();setInterval(bgDraw,50);addEventListener('resize',bgInit);
+
+/* ============ ВХОД ============ */
+$('#btn-login').onclick=()=>{
+ const num=$('#in-num').value.trim(),code=$('#in-code').value.trim();
+ const w=WALLETS.find(w=>w.id===num&&w.code===code);
+ if(!w){$('#lg-err').textContent='ДОСТУП ОТКЛОНЁН // КОД ИЛИ НОМЕР НЕВЕРНЫ';
+  $('#login').classList.add('shake');setTimeout(()=>$('#login').classList.remove('shake'),450);return}
+ me=w;bal=w.bal;$('#lg-err').textContent='';
+ $('#login').classList.add('off');$('#app').classList.add('on');
+ initApp();setTimeout(()=>notify('EBO // ДОСТУП ОТКРЫТ · NODE 07'),600)};
+$('#in-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btn-login').click()});
+
+/* ============ ЧАСЫ / КОЛОКОЛЬЧИК ============ */
+setInterval(()=>{$('#clock').textContent=new Date().toTimeString().slice(0,5)},1000);
+let unread=0;
+function notify(t){unread++;const n=$('#bellN');n.textContent=unread;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');
+ const d=document.createElement('div');d.className='notif';d.textContent=t;
+ $('#bell').parentElement.appendChild(d);
+ setTimeout(()=>{d.classList.add('gone');setTimeout(()=>d.remove(),450)},2500);
+ const li=document.createElement('div');li.className='bell-item';li.textContent=t;
+ const l=$('#bellList');if(l.classList.contains('bell-empty')){l.textContent='';l.classList.remove('bell-empty')}l.prepend(li)}
+$('#bell').onclick=e=>{e.stopPropagation();$('#bellBox').classList.toggle('on');
+ if($('#bellBox').classList.contains('on')){unread=0;$('#bellN').classList.remove('pop')}};
+document.addEventListener('click',e=>{if(!e.target.closest('#bellBox')&&!e.target.closest('#bell'))$('#bellBox').classList.remove('on')});
+
+/* ============ НАВИГАЦИЯ ============ */
+function showPage(id,push=true){
+ const cp=$$('.page.on')[0];
+ if(cp&&cp.id!==id&&push)backStack.push(cp.id);
+ $$('.page').forEach(p=>p.classList.remove('on'));
+ $('#'+id).classList.add('on');
+ $('#hback').classList.toggle('vis',id!=='pg-home');
+ if(id==='pg-home'){buildTargets();renderCurs();renderEquiv()}
+ if(id==='pg-hist')renderHist();
+ if(id==='pg-sup')renderSup();
+ if(id==='pg-kop')renderKop();
+ if(id==='pg-fond')renderFond()}
+$('#hback').onclick=()=>{const p=backStack.pop();showPage(p||'pg-home',false)};
+MENU.forEach(m=>{const r=document.createElement('div');r.className='dli';
+ r.innerHTML='<span class="di">'+m[1]+'</span><span>'+m[0]+'</span>';
+ r.onclick=()=>showPage(m[2]);$('#dlist').appendChild(r)});
+
+/* ============ ЧАСТИЦЫ ВНУТРИ КРУГА ============ */
+const pcv=$('#pcv'),pcx=pcv.getContext('2d');let parts=[],pmx=-999,pmy=-999;
+function buildTargets(){if(!me)return;
+ const w=$('#orbwrap').getBoundingClientRect();
+ pcv.width=w.width;pcv.height=w.height;
+ const R=pcv.width*.42, cx=pcv.width/2, cy=pcv.height/2;
+ if(parts.length!==90){
+  parts=[];
+  for(let i=0;i<90;i++){const a=rnd(0,7),r=Math.sqrt(Math.random())*R;
+   parts.push({hx:cx+Math.cos(a)*r,hy:cy+Math.sin(a)*r,x:rnd(0,pcv.width),y:rnd(0,pcv.height),
+    vx:rnd(-.5,.5),vy:rnd(-.5,.5),c:Math.random()})}}}
+function drawParts(){if(!me)return;pcx.clearRect(0,0,pcv.width,pcv.height);
+ const red=$('#bignum').classList.contains('debt'),w=$('#orbwrap').getBoundingClientRect();
+ parts.forEach(p=>{
+  const dx=p.x+p.vx,dy=p.y+p.vy,dC=Math.hypot(dx-pcv.width/2,dy-pcv.height/2);
+  if(dC>pcv.width*.44){p.vx*=-1;p.vy*=-1}
+  const px=w.left+p.x,py=w.top+p.y,ddx=px-pmx,ddy=py-pmy,dd=Math.hypot(ddx,ddy);
+  if(dd<140&&dd>0){const f=(140-dd)/140*3;p.vx+=ddx/dd*f;p.vy+=ddy/dd*f}
+  p.vx*=.94;p.vy*=.94;
+  if(Math.abs(p.vx)<.35)p.vx+=rnd(-.08,.08);
+  if(Math.abs(p.vy)<.35)p.vy+=rnd(-.08,.08);
+  p.x+=p.vx;p.y+=p.vy;
+  const t=p.c;let col=red?'255,90,90':(t<.4?'245,197,66':t<.75?'167,139,250':'126,230,160');
+  pcx.beginPath();pcx.arc(p.x,p.y,1.5,0,7);pcx.fillStyle='rgba('+col+',.85)';pcx.fill();
+  pcx.beginPath();pcx.arc(p.x,p.y,3.4,0,7);pcx.fillStyle='rgba('+col+',.13)';pcx.fill()});
+ requestAnimationFrame(drawParts)}
+$('#orbwrap').addEventListener('pointermove',e=>{pmx=e.clientX;pmy=e.clientY;$('#orbwrap').classList.add('mag')});
+$('#orbwrap').addEventListener('pointerleave',()=>{pmx=-999;pmy=-999;$('#orbwrap').classList.remove('mag')});
+addEventListener('resize',()=>{parts=[];buildTargets()});
+
+/* ============ БАЛАНС / ВАЛЮТЫ ============ */
+function renderCurs(){const R=RATES();$('#curs').innerHTML='';
+ ['K-V','USD','BYN','RUB','EUR'].forEach(c=>{const d=document.createElement('div');
+  d.className='cbx'+(c===cur?' sel':'');
+  const v=c==='K-V'?bal:bal*R[c];
+  d.innerHTML='<div class="cc">'+c+'</div><div class="cv">'+fmt(v)+'</div>';
+  d.onclick=()=>{if(cur===c)return;cur=c;
+   $('#orbcap').textContent='ТЕКУЩИЙ БАЛАНС · '+c;
+   renderCurs();renderEquiv();notify('БАЛАНС ПЕРЕСЧИТАН · '+c)};
+  $('#curs').appendChild(d)})}
+function renderEquiv(){const R=RATES();const v=c=>bal*R[c];
+ $('#equiv').innerHTML='USD <b>'+fmt(v('USD'))+'</b> · BYN <b>'+fmt(v('BYN'))+'</b><br>RUB <b>'+fmt(v('RUB'))+'</b> · EUR <b>'+fmt(v('EUR'))+'</b>';
+ $('#bignum').textContent=cur==='K-V'?fmt(bal):fmt(bal*R[cur])}
+function redDebit(amount){
+ const b=$('#bignum');b.classList.add('debt');
+ const from=bal;bal=Math.max(0,bal-amount);
+ const t0=performance.now(),dur=1400;
+ (function tick(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+  const v=from-(from-bal)*e;
+  $('#bignum').textContent=cur==='K-V'?fmt(v):fmt(v*RATES()[cur]);
+  if(k<1)requestAnimationFrame(tick);
+  else{renderCurs();renderEquiv();
+   setTimeout(()=>{b.classList.remove('debt');renderEquiv()},1600)}})(t0)}
+function greenCredit(amount){
+ const b=$('#bignum');const from=bal;bal=bal+amount;
+ const t0=performance.now(),dur=1400;
+ (function tick(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+  const v=from+(bal-from)*e;
+  $('#bignum').textContent=cur==='K-V'?fmt(v):fmt(v*RATES()[cur]);
+  if(k<1)requestAnimationFrame(tick);else{renderCurs();renderEquiv()}})(t0)}
+
+/* ============ СЕТИ ============ */
+function netCard(n,i,onclick){const d=document.createElement('div');d.className='ncard';d.style.setProperty('--lv',n.c);
+ d.style.animationDelay=(i*.09)+'s';
+ d.innerHTML='<div class="nc-top"><span class="nc-name">'+n.n+'</span><span class="nc-lv">'+n.lv+'</span></div>'+
+  '<div class="nc-fee">ОПЛАТА ЗА ПОЛЬЗОВАНИЕ · '+n.fee+' K-V</div>'+
+  '<div class="nc-ntr">'+n.ntr+'</div>'+
+  '<div class="nc-exec">исполнитель · '+n.exec+'</div>'+
+  '<button class="nc-btn">ПОДРОБНЕЕ</button>';
+ d.querySelector('.nc-btn').onclick=e=>{e.stopPropagation();netModal(n)};
+ d.onclick=onclick;return d}
+function netModal(n){$('#mn-name').textContent=n.n;$('#mn-lv').textContent=n.lv;$('#mn-fee').textContent=n.fee+' K-V';
+ $('#mn-ntr').textContent=n.ntr;$('#mn-exec').textContent=n.exec;$('#mn-sp').textContent=n.sp;
+ $('#mn-pr').textContent=n.pr;$('#mn-desc').textContent=n.d;
+ $('#m-net').classList.add('on')}
+$$('.mx').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.x).classList.remove('on')));
+
+/* ============ ПЕРЕВОД ============ */
+function renderTrNets(){const box=$('#tr-nets');box.innerHTML='';
+ NETS.forEach((n,i)=>box.appendChild(netCard(n,i,()=>{tr.net=n;
+  [...box.children].forEach(c=>c.classList.remove('sel'));box.children[i].classList.add('sel');updTot()})))}
+function renderCks(){const g=$('#ckgrid');g.innerHTML='';
+ [{k:'N',n:'БЕЗ ЧЕКА',d:'обращение без чекового кода',p:0}].concat(CKS).forEach(c=>{
+  const d=document.createElement('div');d.className='ck'+((tr.check||'N')===c.k?' sel':'');
+  d.innerHTML='<div class="cn">'+c.n+'</div><div class="cd">'+c.d+'</div><div class="cp">'+c.p+' K-V</div>';
+  d.onclick=()=>{tr.check=c.k;[...g.children].forEach(x=>x.classList.remove('sel'));d.classList.add('sel');updTot()};
+  g.appendChild(d)})}
+function trTotal(){const amt=parseFloat($('#tr-amt').value)||0;const fee=tr.net?tr.net.fee:0;
+ const ck=CKS.find(c=>c.k===tr.check);return amt+fee+(ck?ck.p:0)}
+function updTot(){const t=$('#totVal');t.textContent=fmt(trTotal());
+ t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
+ $('#tr-net-n').textContent=tr.net?tr.net.short:'—';
+ $('#tr-fee').textContent=tr.net?tr.net.fee+' K-V':'—';
+ const c=CKS.find(x=>x.k===tr.check);$('#tr-ck').textContent=c?c.n+' · '+c.p+' K-V':'без чека'}
+$('#tr-amt').addEventListener('input',updTot);
+function trStep(i){['tr-s1','tr-s2','tr-s3'].forEach((s,k)=>{
+  const el=$('#'+s);if(k===i){el.classList.add('on')}else if(el.classList.contains('on')){el.classList.remove('on');el.classList.add('out');setTimeout(()=>el.classList.remove('out'),320)}});
+ [0,1,2].forEach(k=>{$('#st'+k).className=k<i?'done':k===i?'cur':''});
+ if(i===2)updTot()}
+$('#tr-n1').onclick=()=>{if(!tr.net)return notify('ВЫБЕРИ СЕТЬ ДЛЯ ОБРАЩЕНИЯ');trStep(1)};
+$('#tr-b2').onclick=()=>trStep(0);
+$('#tr-n2').onclick=()=>{if(!$('#tr-addr').value.trim())return notify('ВВЕДИ АДРЕС ПОЛУЧАТЕЛЯ');trStep(2)};
+$('#tr-b3').onclick=()=>trStep(1);
+$('#tr-go').onclick=()=>{const amt=parseFloat($('#tr-amt').value)||0;
+ if(amt<=0)return notify('ВВЕДИ СУММУ БОЛЬШЕ НУЛЯ');
+ if(trTotal()>bal)return notify('НЕДОСТАТОЧНО СРЕДСТВ НА БАЛАНСЕ');
+ const ck=CKS.find(c=>c.k===tr.check);
+ pending={op:opId(),t:'PR',dir:-1,to:$('#tr-addr').value.trim(),amt:amt,fee:tr.net.fee,net:tr.net.short,
+  ck:(ck&&ck.p)?{f:ck.k}:null,total:trTotal()};
+ startPay(pending)};
+
+/* ============ СЦЕНА ОПЛАТЫ ============ */
+const paycv=$('#paycv'),payx=paycv.getContext('2d');let pparts=[],pprog=0,ptimer=null;
+function startPay(p){$('#payscene').classList.add('on');paycv.width=innerWidth;paycv.height=innerHeight;
+ $('#paypct').classList.remove('gone');$('#paypct').textContent='0%';
+ $('#payl').textContent='EBO PAY // ИСПОЛНЕНИЕ ОБРАЩЕНИЯ '+(p.op||'')+' · СЕТЬ '+(p.net||'IPI KAT');
+ $('#checkwrap').classList.remove('on');$('#succw').innerHTML='';$('#pay-ok').style.display='none';
+ $('#flash').classList.remove('go');$('#sphere').style.opacity=1;
+ pparts=[];for(let i=0;i<120;i++)pparts.push({side:i%2,x:i%2?-20:paycv.width+20,y:rnd(60,paycv.height-160),v:rnd(3,7),a:rnd(.3,1)});
+ pprog=0;
+ ptimer=setInterval(()=>{pprog+=rnd(.7,1.9);
+  $('#paypct').textContent=Math.min(100,Math.floor(pprog))+'%';
+  document.querySelector('.sphere .core').style.transform='scale('+(.5+pprog/160)+')';
+  if(pprog>=100){clearInterval(ptimer);payDone()}},40);
+ requestAnimationFrame(payFrame)}
+function payFrame(){if(!$('#payscene').classList.contains('on'))return;
+ payx.clearRect(0,0,paycv.width,paycv.height);
+ const cx=paycv.width/2,cy=paycv.height/2;
+ pparts.forEach(p=>{const dx=cx-p.x,dy=cy-p.y,d=Math.hypot(dx,dy)||1;
+  p.x+=dx/d*p.v;p.y+=dy/d*p.v;
+  if(d>60){payx.beginPath();payx.arc(p.x,p.y,1.7,0,7);
+   payx.fillStyle='rgba(245,197,66,'+p.a+')';payx.fill()}});
+ requestAnimationFrame(payFrame)}
+function payDone(){$('#flash').classList.add('go');
+ setTimeout(()=>{$('#sphere').style.opacity=0;$('#paypct').classList.add('gone');
+  $('#checkwrap').classList.add('on');
+  'УСПЕШНО'.split('').forEach((ch,i)=>setTimeout(()=>{
+   const s=document.createElement('span');s.textContent=ch;$('#succw').appendChild(s)},i*90));
+  setTimeout(()=>$('#pay-ok').style.display='inline-block',900)},420)}
+$('#pay-ok').onclick=()=>{$('#payscene').classList.remove('on');$('#sphere').style.opacity=1;
+ if(pending){
+  const c=pending.ck?CKS.find(x=>x.k===pending.ck.f):null;
+  hist.unshift({op:pending.op,t:pending.t,dir:-1,to:pending.to,amt:pending.amt,fee:pending.fee,net:pending.net,
+   ck:c?{f:c.k,code:ckCode(c),date:now()}:null,ckHist:[],date:now(),st:'ИСПОЛНЕНО'});
+  showPage('pg-home',false);redDebit(pending.total);
+  notify('ОБРАЩЕНИЕ '+pending.op+' ИСПОЛНЕНО · '+fmt(pending.amt)+' K-V');
+  setTimeout(()=>$('#m-done').classList.add('on'),1700);
+  pending=null}
+ if(pendReq){setTimeout(()=>{renderIss();$('#m-iss').classList.add('on')},300)}};
+
+/* ============ DROP-CODE ============ */
+$('#dg-find').onclick=()=>{const v=$('#dg-code').value.trim().toUpperCase();
+ if(v.length<5)return notify('ВВЕДИ DROPS CODE');
+ dg.code=v;dg.deadline=Date.now()+25*864e5;dgShow(2);
+ setTimeout(()=>{const dr=Math.floor(1000+Math.random()*9000);
+  $('#fd-code').textContent=v;$('#fd-dr').textContent='DR-'+dr;$('#fd-amt').textContent='10 K-V';
+  dgShow(3);startTimer()},2200)};
+function startTimer(){clearInterval(dg.timer);
+ dg.timer=setInterval(()=>{if(!dg.deadline)return;
+  let s=Math.max(0,Math.floor((dg.deadline-Date.now())/1000));
+  const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+  $('#t-d').textContent=d;$('#t-h').textContent=String(h).padStart(2,'0');
+  $('#t-m').textContent=String(m).padStart(2,'0');$('#t-s').textContent=String(s).padStart(2,'0')},1000)}
+$('#dg-b3').onclick=()=>{clearInterval(dg.timer);dgShow(1)};
+$('#dg-n3').onclick=()=>dgShow(4);
+$('#dg-b4').onclick=()=>dgShow(3);
+$('#dg-decl').onclick=()=>{dgShow(1);notify('ОПЛАТА ОТМЕНЕНА // КОД ОСТАЁТСЯ В РЕЕСТРЕ')};
+$('#dg-agree').onclick=()=>{dg.net=null;dg.fee=0;renderDgNets();$('#dg-tot').textContent='0.00';dgShow(5)};
+function renderDgNets(){const box=$('#dg-nets');box.innerHTML='';
+ NETS.forEach((n,i)=>box.appendChild(netCard(n,i,()=>{dg.net=n;dg.fee=n.fee;
+  [...box.children].forEach(c=>c.classList.remove('sel'));box.children[i].classList.add('sel');
+  $('#dg-fee').textContent=n.fee+' K-V';$('#dg-tot').textContent=fmt(10+n.fee)})))}
+$('#dg-b5').onclick=()=>dgShow(4);
+$('#dg-pay').onclick=()=>{if(!dg.net)return notify('ВЫБЕРИ СЕТЬ ИСПОЛНЕНИЯ');
+ if(10+dg.fee>bal)return notify('НЕДОСТАТОЧНО СРЕДСТВ');
+ pending={op:opId(),t:'DR',dir:-1,to:'DROPS CODE '+dg.code,amt:10,fee:dg.fee,net:dg.net.short,ck:null,total:10+dg.fee};
+ startPay(pending)};
+function dgShow(i){[1,2,3,4,5].forEach(k=>$('#dg-'+k).classList.toggle('on',k===i))}
+</script>
+<script>
+/* ============ KYRSION ЖИВОЙ ============ */
+let kpts=[];
+function seedChart(){let v=liveUSD;kpts=[];
+ for(let i=0;i<40;i++){v+=rnd(-.03,.032);v=Math.max(.99,Math.min(1.5,v));kpts.push(v)}
+ kpts[kpts.length-1]=liveUSD}
+function drawChart(){const c=$('#kchart');if(!c.clientWidth)return;
+ const x=c.getContext('2d');c.width=c.clientWidth*2;c.height=340;
+ const W=c.width,H=c.height,pad=20;
+ x.clearRect(0,0,W,H);
+ x.setLineDash([8,8]);x.strokeStyle='rgba(255,90,90,.4)';
+ [.99,1.5].forEach(b=>{const y=H-pad-(b-.9)/(1.6-.9)*(H-2*pad);
+  x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke()});
+ x.setLineDash([]);
+ if(kpts.length<2)return;
+ const map=v=>H-pad-(v-.9)/(1.6-.9)*(H-2*pad);
+ const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#f5c542');g.addColorStop(1,'#7ee6a0');
+ x.beginPath();kpts.forEach((p,i)=>{const px=pad+i/(kpts.length-1)*(W-2*pad);i?x.lineTo(px,map(p)):x.moveTo(px,map(p))});
+ x.strokeStyle=g;x.lineWidth=3;x.shadowColor='rgba(245,197,66,.6)';x.shadowBlur=12;x.stroke();x.shadowBlur=0;
+ x.fillStyle='rgba(106,95,142,.9)';x.font='16px monospace';
+ x.fillText('0.99',pad,map(.99)+18);x.fillText('1.50',W-70,map(1.5)-8)}
+function tickKyrsion(){
+ liveUSD+=rnd(-.014,.015);liveUSD=Math.max(.99,Math.min(1.5,liveUSD));
+ kpts.push(liveUSD);if(kpts.length>60)kpts.shift();
+ $('#ky-rate').textContent='1 K-V = '+liveUSD.toFixed(5)+' USD';
+ const R=RATES(),a=parseFloat($('#cv-in').value)||0;
+ $('#cv-usd').textContent=fmt(a*R.USD)+' USD';
+ $('#cv-byn').textContent=fmt(a*R.BYN)+' BYN';
+ $('#cv-rub').textContent=fmt(a*R.RUB)+' RUB';
+ $('#cv-eur').textContent=fmt(a*R.EUR)+' EUR';
+ if($('#pg-ky').classList.contains('on'))drawChart();
+ if(me)renderEquiv()}
+$('#cv-in').addEventListener('input',tickKyrsion);
+
+/* ============ ИСТОРИЯ + ФИЛЬТРЫ + ЧЕКИ ============ */
+function renderFbar(){const b=$('#fbar');b.innerHTML='';
+ [['ВСЕ','ALL'],['PS','PS'],['PR','PR'],['DR','DR'],['KP','KP'],['FN','FN']].forEach(f=>{
+  const d=document.createElement('button');d.className='fbtn'+(curFilter===f[1]?' on':'');d.textContent=f[0];
+  d.onclick=()=>{curFilter=f[1];renderHist()};b.appendChild(d)})}
+function renderHist(){renderFbar();const l=$('#hist-list');l.innerHTML='';
+ const rows=hist.filter(h=>curFilter==='ALL'||h.t===curFilter);
+ if(!rows.length){l.innerHTML='<div class="pg-sub" style="margin-top:30px">операций нет</div>';return}
+ rows.forEach((h,i)=>{const d=document.createElement('div');d.className='hrow';d.style.animationDelay=(i*.06)+'s';
+  const sgn=h.dir>0?'+ ':'− ';
+  let chips='';
+  if(h.ck)chips+='<span class="h-chip" data-ck="0">ЧЕК '+h.ck.f+' · '+h.ck.code+'</span> ';
+  h.ckHist.forEach((pc,pi)=>{chips+='<span class="h-chip" data-ck="'+(pi+1)+'">ЧЕК '+pc.f+' · '+pc.code+'</span> '});
+  let btns='';
+  if(h.dir<0&&!h.ck)btns+='<button class="issbtn">ЗАПРОСИТЬ ЧЕК · СТАВКА 10 K-VALVI</button>';
+  if(h.ck)btns+='<button class="chgbtn">СМЕНИТЬ ФОРМАТ · СБОРЫ 5 K-VALVI</button>';
+  d.innerHTML='<div class="h-line"><span class="h-code '+(h.dir>0?'in':'out')+'">'+h.t+'</span>'+
+   '<span class="h-date-s">'+h.date+'</span><span class="h-amt-s '+(h.dir>0?'in':'')+'">'+sgn+fmt(h.amt)+' K-V</span>'+
+   '<span class="h-chev">▾</span></div>'+
+   '<div class="h-det"><div class="frow"><span>НОМЕР ОБРАЩЕНИЯ</span><span>'+(h.op||'—')+'</span></div>'+
+   '<div class="frow"><span>НАПРАВЛЕНИЕ</span><span>'+(h.to||h.from||'—')+'</span></div>'+
+   '<div class="frow"><span>СЕТЬ</span><span>'+(h.net||'IPI KAT')+'</span></div>'+
+   '<div class="frow"><span>ОПЛАТА ЗА ПОЛЬЗОВАНИЕ</span><span>'+h.fee+' K-V</span></div>'+
+   '<div class="frow"><span>СТАТУС</span><span style="color:var(--grn)">'+h.st+'</span></div>'+
+   '<div>'+chips+btns+'</div></div>';
+  d.querySelector('.h-line').onclick=()=>d.classList.toggle('open');
+  d.querySelectorAll('.h-chip').forEach(c=>c.onclick=e=>{e.stopPropagation();
+   const all=h.ck?[h.ck].concat(h.ckHist):h.ckHist;
+   showCheck(h,all[+c.dataset.ck])});
+  const ib=d.querySelector('.issbtn'),cb=d.querySelector('.chgbtn');
+  if(ib)ib.onclick=e=>{e.stopPropagation();pendReq={h:h,kind:'req'};
+   $('#req-title').textContent='ЗАПРОС ЧЕКА · СТАВКА';
+   $('#req-note').innerHTML='СТАВКА <b>10 K-VALVI</b> ЗА СПЕЦИАЛЬНЫЕ СБОРЫ И ЗАТРАТЫ В СИСТЕМЕ ПОИСКА ПО ГЛОБАЛЬНОМУ РЕЕСТРУ ДЛЯ ВОССТАНОВЛЕНИЯ НОМЕРА ЧЕКА.';
+   $('#m-req').classList.add('on')};
+  if(cb)cb.onclick=e=>{e.stopPropagation();pendReq={h:h,kind:'chg'};
+   $('#req-title').textContent='СМЕНА ФОРМАТА ЧЕКА · СБОРЫ';
+   $('#req-note').innerHTML='СБОРЫ <b>5 K-VALVI</b> ЗА ДОП ЗАТРАТЫ НА СМЕНУ ФОРМАТА — ОНИ ТОЖЕ ТРЕБУЮТ ЗАТРАТ РЕСУРСОВ EBO. ФОРМАТ МОЖНО МЕНЯТЬ.';
+   $('#m-req').classList.add('on')};
+  l.appendChild(d)})}
+function showCheck(h,c){$('#ck-code').textContent=c?c.code:'—';
+ $('#ck-stat').textContent=c&&c.f==='P'?'ОБЛАДАЕТ ЮРИДИЧЕСКОЙ СИЛОЙ · РЕЕСТР IPI KAT':'ЗАРЕГИСТРИРОВАН В РЕЕСТРЕ IPI KAT';
+ $('#ck-op').textContent=h.op||'—';$('#ck-amt').textContent=fmt(h.amt)+' K-V';
+ $('#ck-fee').textContent=h.fee+' K-V · '+(h.net||'IPI KAT');$('#ck-date').textContent=c?c.date:'—';
+ $('#m-ck').classList.add('on')}
+$('#req-go').onclick=()=>{const fee=pendReq.kind==='req'?10:5;
+ if(fee>bal)return notify('НЕДОСТАТОЧНО СРЕДСТВ');
+ $('#m-req').classList.remove('on');
+ pending={op:opId(),t:'Ч',dir:-1,to:'РЕЕСТРОВЫЙ ПОИСК IPI KAT',amt:fee,fee:0,net:'IPI KAT',ck:null,total:fee,quiet:true};
+ startPay(pending)};
+$('#iss-go').onclick=()=>{if(!issSel)return notify('ВЫБЕРИ ФОРМАТ ЧЕКА');
+ const c=CKS.find(x=>x.k===issSel);
+ $('#m-iss').classList.remove('on');
+ if(pendReq.h.ck){pendReq.h.ckHist.push(pendReq.h.ck);notify('ФОРМАТ ИЗМЕНЁН · НОВЫЙ ЧЕК В РЕЕСТРЕ')}
+ else{notify('ЧЕК ВОССТАНОВЛЕН ПО РЕЕСТРУ IPI KAT')}
+ pendReq.h.ck={f:c.k,code:ckCode(c),date:now()};
+ pendReq=null;renderHist()};
+function renderIss(){const g=$('#iss-grid');g.innerHTML='';issSel=null;
+ CKS.forEach(c=>{const d=document.createElement('div');d.className='ck';
+  d.innerHTML='<div class="cn">'+c.n+'</div><div class="cd">'+c.d+'</div>';
+  d.onclick=()=>{issSel=c.k;[...g.children].forEach(x=>x.classList.remove('sel'));d.classList.add('sel')};
+  g.appendChild(d)})}
+$('#done-ok').onclick=()=>$('#m-done').classList.remove('on');
+
+/* ============ ПОДДЕРЖКА ============ */
+$('#sup-send').onclick=()=>{
+ if(!$('#sup-text').value.trim())return notify('НАПИШИ ТЕКСТ ОБРАЩЕНИЯ');
+ if(!$('#sup-num').value.trim())return notify('ВВЕДИ NOMERS');
+ if(!$('#sup-op').value.trim())return notify('ВВЕДИ OPERATORS');
+ const id=supId();
+ supps.unshift({id:id,txt:$('#sup-text').value.trim(),num:$('#sup-num').value.trim(),date:now()});
+ $('#sup-text').value='';$('#sup-num').value='';$('#sup-op').value='';
+ $('#supok').classList.add('on');
+ 'ОТПРАВЛЕНО'.split('').forEach((ch,i)=>setTimeout(()=>{
+  const s=document.createElement('span');s.textContent=ch;$('#supok-w').appendChild(s)},i*90));
+ setTimeout(()=>{$('#supok-code').textContent='ОБРАЩЕНИЕ '+id+' ПРИНЯТО В КАНАЛ ОБРАБОТКИ EBO'},1100)};
+$('#supok-btn').onclick=()=>{$('#supok').classList.remove('on');
+ $('#supok-w').innerHTML='';$('#supok-code').textContent='';renderSup()};
+function renderSup(){const l=$('#sup-list');l.innerHTML='';
+ if(!supps.length)return;
+ l.innerHTML='<div class="pg-sub" style="margin-top:4px">ИСТОРИЯ ОБРАЩЕНИЙ</div>';
+ supps.forEach(s=>{const d=document.createElement('div');d.className='srow';
+  d.innerHTML='<div class="sdate">'+s.date+'</div><div class="snum">'+s.id+'</div>'+
+   '<div style="margin-top:4px">'+s.txt+'</div>'+
+   '<div style="margin-top:4px; color:var(--dim)">NOMERS '+s.num+' · статус: <span style="color:var(--grn)">в обработке</span></div>';
+  l.appendChild(d)})}
+
+/* ============ KOPILKA ============ */
+$('#kop-go').onclick=()=>{
+ const amt=parseFloat($('#kop-amt').value)||0, term=parseInt($('#kop-term').value)||0;
+ if(amt<=0)return notify('ВВЕДИ СУММУ ВЛОЖЕНИЯ');
+ if(term<=0)return notify('ВВЕДИ СРОК В ДНЯХ');
+ if(amt>bal)return notify('НЕДОСТАТОЧНО СРЕДСТВ');
+ pending={op:opId(),t:'KP',dir:-1,to:'KOPILKA EBO',amt:amt,fee:0,net:'IPI KAT',ck:null,total:amt,kop:{amt:amt,term:term}};
+ startPay(pending)};
+function renderKop(){const box=$('#kop-track');
+ if(!kops.length){box.style.display='none';return}
+ box.style.display='block';
+ const l=$('#kop-list');l.innerHTML='';
+ kops.forEach(k=>{const d=document.createElement('div');d.className='kcard';
+  d.innerHTML='<div class="kcur">'+fmt(k.amt)+' K-V</div>'+
+   '<div>срок сложения · <b style="color:var(--gold)">'+k.term+' дней</b></div>'+
+   '<div>дата размещения · '+k.date+'</div>'+
+   '<div style="color:var(--dim)">отслеживается в реальном времени · начисления зависят от направляющих специалистов</div>'+
+   '<div class="kbar"><i style="width:'+Math.min(100,k.prc||0)+'%"></i></div>';
+  l.appendChild(d)})}
+
+/* ============ FONDE ============ */
+$('#fond-find').onclick=()=>{
+ const r=$('#fond-res');r.innerHTML='<div class="pg-sub">СКАНИРУЮ ГЛОБАЛЬНЫЕ РЕСУРСЫ EBO FOND...</div>';
+ setTimeout(()=>{
+  r.innerHTML='';
+  const d=document.createElement('div');d.className='offbox';
+  d.innerHTML='<div class="ofn">◈ ПРЕДЛОЖЕНИЕ НАЙДЕНО</div>'+
+   '<div class="ofnum">BAD FOMDE GLOBAL №3488590200</div>'+
+   '<div style="margin-top:8px; font-size:10.5px; line-height:1.9">фондовое предложение действует <b style="color:var(--gold)">24 часа</b> с момента находки. оформи вложение, пока предложение активно.</div>'+
+   '<div class="off-timer" id="off-t">—</div>';
+  r.appendChild(d);
+  fondOffer={until:Date.now()+24*3600*1000,amt:null};
+  fondTick();
+ },1600)};
+let fondTimer=null;
+function fondTick(){clearInterval(fondTimer);
+ fondTimer=setInterval(()=>{
+  const el=$('#off-t');if(!el)return clearInterval(fondTimer);
+  if(!fondOffer)return clearInterval(fondTimer);
+  let s=Math.max(0,Math.floor((fondOffer.until-Date.now())/1000));
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+  el.textContent='предложение истекает через '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  if(s<=0){clearInterval(fondTimer);fondOffer=null;
+   const r=$('#fond-res');if(r)r.innerHTML='<div class="pg-sub">предложение истекло · ищи новое</div>'}},1000)}
+$('#fond-in')&&($('#fond-in').oninput=()=>{});
+function renderFond(){const box=$('#fond-track');
+ if(!fonds.length){box.style.display='none';return}
+ box.style.display='block';const l=$('#fond-list');l.innerHTML='';
+ fonds.forEach(f=>{const d=document.createElement('div');d.className='kcard';
+  d.innerHTML='<div class="kcur">'+fmt(f.amt)+' K-V</div>'+
+   '<div>предложение · <b style="color:var(--gold)">BAD FOMDE GLOBAL №3488590200</b></div>'+
+   '<div>дата оформления · '+f.date+'</div>'+
+   '<div style="color:var(--dim)">отслеживается в реальном времени · возврат и нарост зависят от предложения фонда</div>';
+  l.appendChild(d)})}
+function fondIn(){
+ const amt=parseFloat($('#fond-amt').value)||0;
+ if(amt<=0)return notify('ВВЕДИ СУММУ ВЛОЖЕНИЯ');
+ if(amt>bal)return notify('НЕДОСТАТОЧНО СРЕДСТВ');
+ pending={op:opId(),t:'FN',dir:-1,to:'FONDE · BAD FOMDE GLOBAL №3488590200',amt:amt,fee:0,net:'IPI KAT',ck:null,total:amt,fond:{amt:amt}};
+ startPay(pending)}
+
+/* ============ ИНИЦИАЛИЗАЦИЯ ============ */
+function initApp(){
+ $('#w-id').textContent='#'+me.id;
+ $('#w-name').textContent=me.name;
+ seedChart();tickKyrsion();
+ renderTrNets();renderCks();renderCurs();renderEquiv();
+ buildTargets();drawParts();
+ setInterval(tickKyrsion,2000);
+ setInterval(()=>{kops.forEach(k=>{if(k.term)k.prc=Math.min(100,((k.prc||0)+100/(k.term*24))*1)});
+  if($('#pg-kop').classList.contains('on'))renderKop()},30000);
+ setTimeout(()=>notify('KYRSION СИНХРОНИЗИРОВАН · КУРС В КОРИДОРЕ 0.99–1.50'),3200);
+ setTimeout(()=>notify('СЕТИ SPASI SETION АКТИВНЫ · ОПЛАТА ЗА ПОЛЬЗОВАНИЕ'),7000)}
+</script>
+</body>
+</html>
